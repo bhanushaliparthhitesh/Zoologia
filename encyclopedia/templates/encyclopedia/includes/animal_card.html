@@ -1,0 +1,35 @@
+<a href="{% url 'animal_detail' slug=animal.slug %}" 
+   class="group block relative w-full aspect-[3/4] rounded-2xl overflow-hidden border border-slate-700 shadow-lg hover:shadow-2xl hover:border-emerald-500/50 transition-all duration-300 transform hover:-translate-y-1
+   after:content-[''] after:absolute after:top-4 after:right-4 after:w-3 after:h-3 after:rounded-full after:shadow-lg after:z-10
+   {% if animal.conservation_status == 'CR' %}after:bg-red-600 after:animate-pulse after:shadow-red-500/50
+   {% elif animal.conservation_status == 'EN' %}after:bg-orange-500 after:shadow-orange-500/50
+   {% elif animal.conservation_status == 'VU' %}after:bg-yellow-400 after:shadow-yellow-400/50
+   {% elif animal.conservation_status == 'NT' %}after:bg-emerald-400 after:shadow-emerald-400/50
+   {% elif animal.conservation_status == 'EX' %}after:bg-slate-600
+   {% else %}after:bg-green-500 after:shadow-green-500/50{% endif %}">
+   
+    <!-- Image -->
+    {% if animal.image_url %}
+    <img src="{{ animal.image_url }}" alt="{{ animal.common_name }}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out">
+    {% else %}
+    <div class="w-full h-full bg-slate-800 flex items-center justify-center">
+        <span class="text-slate-500">No Image</span>
+    </div>
+    {% endif %}
+
+    <!-- Gradient Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-500"></div>
+
+    <!-- Text Content -->
+    <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+        <h3 class="text-2xl font-bold text-white mb-1 group-hover:text-emerald-400 transition-colors duration-300">{{ animal.common_name }}</h3>
+        <p class="text-sm text-slate-300 italic opacity-80 group-hover:opacity-100 transition-opacity duration-300">{{ animal.scientific_name }}</p>
+        
+        <div class="mt-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
+             <span class="text-xs text-emerald-400 font-medium flex items-center gap-1">
+                View Details 
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+             </span>
+        </div>
+    </div>
+</a>

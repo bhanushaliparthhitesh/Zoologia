@@ -1,0 +1,66 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block header_class %}fixed top-0 w-full z-50 transition-colors duration-300 glass-nav border-none !bg-white/10 !backdrop-blur-md{% endblock %}
+
+{% block content %}
+<!-- Hero Carousel -->
+{% include "encyclopedia/includes/hero_carousel.html" %}
+
+<!-- Featured Animals Grid -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <h2 class="text-3xl font-bold text-white mb-8 border-l-4 border-emerald-500 pl-4">Featured Animals</h2>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for animal in animals %}
+        <a href="{% url 'animal_detail' slug=animal.slug %}" class="group block bg-slate-800 rounded-2xl overflow-hidden border border-slate-700 shadow-lg hover:shadow-2xl hover:border-emerald-500/50 transition-all duration-300 transform hover:-translate-y-1">
+            <div class="relative h-64 overflow-hidden">
+                {% if animal.image_url %}
+                <img src="{{ animal.image_url }}" alt="{{ animal.common_name }}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                {% else %}
+                <div class="w-full h-full bg-slate-700 flex items-center justify-center">
+                    <span class="text-slate-500">No Image</span>
+                </div>
+                {% endif %}
+                
+                <!-- Overlay Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80"></div>
+                
+                <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                    <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">{{ animal.common_name }}</h3>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-slate-400">{{ animal.scientific_name }}</span>
+                    
+                    {% if animal.conservation_status == 'EX' %}
+                        <span class="text-xs px-2 py-1 rounded bg-slate-700 text-slate-300 border border-slate-600">Extinct</span>
+                    {% elif animal.conservation_status == 'CR' %}
+                        <span class="text-xs px-2 py-1 rounded bg-red-900/30 text-red-400 border border-red-800">Critically Endangered</span>
+                    {% elif animal.conservation_status == 'EN' %}
+                        <span class="text-xs px-2 py-1 rounded bg-orange-900/30 text-orange-400 border border-orange-800">Endangered</span>
+                    {% elif animal.conservation_status == 'VU' %}
+                        <span class="text-xs px-2 py-1 rounded bg-yellow-900/30 text-yellow-400 border border-yellow-800">Vulnerable</span>
+                    {% elif animal.conservation_status == 'NT' %}
+                        <span class="text-xs px-2 py-1 rounded bg-emerald-900/20 text-emerald-300 border border-emerald-800">Near Threatened</span>
+                    {% else %}
+                        <span class="text-xs px-2 py-1 rounded bg-emerald-900/20 text-emerald-400 border border-emerald-800">Least Concern</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Taxonomy Badge -->
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-slate-700/50 rounded text-xs text-slate-400">{{ animal.taxonomy.class_name }}</span>
+                    <span class="px-2 py-1 bg-slate-700/50 rounded text-xs text-slate-400">{{ animal.taxonomy.order }}</span>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="col-span-full text-center py-12">
+            <p class="text-slate-400 text-lg">No animals found in the encyclopedia yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

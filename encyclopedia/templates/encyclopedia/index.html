@@ -1,0 +1,992 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Zoologia - Learn, Explore, Value</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#00c853",
+                        "background-light": "#ffffff",
+                        "background-dark": "#1a3c3b",
+                        "dark-overlay": "rgba(26, 60, 59, 0.85)",
+                        accent: "#ffeb3b",
+                        "accent-yellow": "#FFEB3B",
+                        "map-na": "#00C853",
+                        "map-sa": "#C084FC",
+                        "map-eu": "#6b5ae0",
+                        "map-af": "#FFEB3B",
+                        "map-as": "#FFA726",
+                        "map-au": "#00ACC1",
+
+                        "map-an": "#3decfc",
+                        status: {
+                            ex: "#3f2e2e",
+                            ew: "#b43d1b",
+                            cr: "#e63914",
+                            en: "#f97316",
+                            vu: "#f59e0b",
+                            nt: "#fbbf24",
+                            lc: "#15803d",
+                            dd: "#4ade80",
+                            ne: "#4caf50",
+                        }
+                    },
+                    fontFamily: {
+                        display: ["Montserrat", "sans-serif"],
+                        body: ["Montserrat", "sans-serif"],
+                        sans: ["Montserrat", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                    backgroundImage: {
+                        'hero-pattern': "url('https://images.unsplash.com/photo-1596334653696-6169994c6576?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80')",
+                    }
+                },
+            },
+        };
+    </script>
+    <style>
+        .text-outline {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .hero-bg-overlay {
+            background-color: rgba(26, 60, 59, 0.92);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a3c3b; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00c853; 
+        }
+        /* A-Z Section Specifics */
+        .mask-image-gradient {
+            -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+        }
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 50%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .continent {
+            transition: transform 0.3s ease, filter 0.3s ease;
+            cursor: pointer;
+        }
+        .continent:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+        .card-gradient {
+            background: linear-gradient(0deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0) 100%);
+        }
+    </style>
+</head>
+<body class="font-body bg-background-light dark:bg-background-dark text-gray-900 dark:text-white min-h-screen flex flex-col relative overflow-x-hidden"
+      x-data="{
+          activeSlide: 0,
+          slides: [
+              {
+                  name: 'African Lion',
+                  image: '{% static "images/header/hero_lion_1770406335403.png" %}',
+                  slug: 'lion'
+              },
+              {
+                  name: 'Bald Eagle',
+                  image: '{% static "images/header/hero_eagle_1770406350934.png" %}',
+                  slug: 'eagle'
+              },
+              {
+                  name: 'Great White Shark',
+                  image: '{% static "images/header/hero_shark_1770406367620.png" %}',
+                  slug: 'shark'
+              },
+              {
+                  name: 'Elephant',
+                  image: '{% static "images/header/hero_elephant_1770406382480.png" %}',
+                  slug: 'elephant'
+              },
+              {
+                  name: 'Butterfly',
+                  image: '{% static "images/header/hero_butterfly_1770406397353.png" %}',
+                  slug: 'butterfly'
+              }
+          ],
+          next() { this.activeSlide = (this.activeSlide + 1) % this.slides.length },
+          prev() { this.activeSlide = (this.activeSlide - 1 + this.slides.length) % this.slides.length }
+      }">
+
+    <div class="absolute inset-0 z-0 h-screen w-full">
+        <div class="absolute inset-0 bg-hero-pattern bg-cover bg-center"></div>
+        <div class="absolute inset-0 bg-white/90 dark:hero-bg-overlay transition-colors duration-300"></div>
+    </div>
+
+    <!-- Main Container wrapping Header, Hero, Footer controls -->
+    <div class="relative z-10 flex flex-col min-h-screen w-full">
+        <header class="w-full py-6 px-8 md:px-16 flex justify-between items-center relative z-50">
+            <div class="flex items-center">
+                <a class="text-3xl font-black tracking-widest text-primary uppercase" href="{% url 'home' %}">Zoologia</a>
+            </div>
+            <div class="flex items-center gap-8">
+                <!-- Navbar -->
+                <nav class="hidden lg:flex gap-6 text-sm font-bold text-gray-700 dark:text-gray-300 items-center">
+                    <!-- Dropdown -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" @click.outside="open = false" class="hover:text-primary transition-colors flex items-center gap-1 uppercase">
+                            Our Projects <i class="fas fa-caret-down text-xs transition-transform" :class="{'rotate-180': open}"></i>
+                        </button>
+                        <div x-show="open" 
+                             x-transition:enter="transition ease-out duration-100"
+                             x-transition:enter-start="transform opacity-0 scale-95"
+                             x-transition:enter-end="transform opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="transform opacity-100 scale-100"
+                             x-transition:leave-end="transform opacity-0 scale-95"
+                             class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl py-2 z-50">
+                            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary">Zoologia Pets</a>
+                            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary">Dinosauropedia</a>
+                        </div>
+                    </div>
+                    
+                    <a class="hover:text-primary transition-colors uppercase" href="#">Collections</a>
+                    <a class="hover:text-primary transition-colors uppercase" href="#">Lists</a>
+                    <a class="hover:text-primary transition-colors uppercase" href="#">About Us</a>
+                    <a class="hover:text-primary transition-colors uppercase" href="#">Blog</a>
+                </nav>
+
+                <div class="relative">
+                    <form action="{% url 'search' %}" method="get">
+                        <input name="q" class="bg-gray-200 dark:bg-gray-600/50 text-gray-800 dark:text-gray-200 text-sm rounded-full pl-4 pr-10 py-2 border-none focus:ring-2 focus:ring-primary w-48 transition-all placeholder-gray-500 dark:placeholder-gray-400 font-medium italic" placeholder="quick search" type="text"/>
+                        <button type="submit" class="absolute right-1 top-1/2 -translate-y-1/2 bg-white dark:bg-gray-200 text-gray-800 rounded-full w-7 h-7 flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                            <i class="fas fa-search text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow flex items-center px-8 md:px-16 w-full max-w-[1600px] mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full items-center">
+                <!-- Left Col -->
+                <div class="lg:col-span-7 flex flex-col justify-center space-y-8 pt-12 lg:pt-0">
+                    <div class="space-y-2">
+                        <h1 class="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.9] text-gray-900 dark:text-white">
+                            Learn,<br/>
+                            Explore, Value
+                        </h1>
+                        <p class="text-2xl md:text-4xl lg:text-5xl font-light text-gray-700 dark:text-gray-200 leading-tight pt-4">
+                            the magnificent diversity<br/>
+                            of the animal kingdom
+                        </p>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="flex flex-wrap gap-x-8 gap-y-4 pt-8 text-sm md:text-base font-bold text-gray-800 dark:text-gray-300">
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-primary text-xl font-black">{{ stats.Mammals }}</span>
+                            <span>mammals</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-primary text-xl font-black">{{ stats.Birds }}</span>
+                            <span>birds</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-primary text-xl font-black">{{ stats.Reptiles }}</span>
+                            <span>reptiles</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-primary text-xl font-black">{{ stats.Amphibians }}</span>
+                            <span>amphibians</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-primary text-xl font-black">{{ stats.Mollusks }}</span>
+                            <span>mollusks</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-primary text-xl font-black">{{ stats.Fish }}</span>
+                            <span>fish</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-primary text-xl font-black">{{ stats.Insects }}</span>
+                            <span>insects</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Col: Visuals (Dynamic) -->
+                <div class="lg:col-span-5 relative h-[500px] md:h-[700px] flex items-end justify-center lg:justify-end overflow-visible">
+                    <!-- Background Circle -->
+                    <div class="absolute top-20 right-0 md:right-10 w-64 h-64 md:w-96 md:h-96 rounded-full bg-accent z-0 transition-transform duration-700"
+                         :class="{'scale-105': activeSlide % 2 === 0, 'scale-100': activeSlide % 2 !== 0}"></div>
+                    
+                    <!-- Dynamic Image -->
+                    <template x-for="(slide, index) in slides" :key="index">
+                        <img :src="slide.image" 
+                             :alt="slide.name"
+                             x-show="activeSlide === index"
+                             x-transition:enter="transition duration-700 ease-out"
+                             x-transition:enter-start="opacity-0 translate-x-12"
+                             x-transition:enter-end="opacity-100 translate-x-0"
+                             x-transition:leave="transition duration-300 ease-in absolute"
+                             x-transition:leave-start="opacity-100 translate-x-0"
+                             x-transition:leave-end="opacity-0 -translate-x-12"
+                             class="relative z-10 object-cover h-full w-full mask-image-gradient grayscale contrast-125"
+                             style="-webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%); mask-image: linear-gradient(to bottom, black 80%, transparent 100%); object-fit: cover; border-radius: 0 0 0 200px; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);" />
+                    </template>
+                    
+                    <!-- Fallback/Placeholder if no slides (should check empty list in backend but good to have safety) -->
+                    <div x-show="slides.length === 0" class="relative z-10 h-full w-full flex items-center justify-center text-white/50">
+                        No animals found
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer / Slider Controls -->
+        <footer class="w-full px-8 md:px-16 py-8 flex justify-between items-end relative z-20">
+            <!-- Controls -->
+            <div class="flex items-center gap-4 text-gray-800 dark:text-white">
+                <button @click="prev()" class="hover:text-primary transition-colors p-2">
+                    <i class="fas fa-chevron-left text-xl"></i>
+                </button>
+                <div class="font-bold text-lg tracking-widest flex items-baseline">
+                    <span x-text="(activeSlide + 1).toString().padStart(2, '0')">01</span>
+                    <span class="text-sm font-normal text-gray-500 dark:text-gray-400">/</span>
+                    <span class="text-sm font-normal text-gray-500 dark:text-gray-400" x-text="slides.length.toString().padStart(2, '0')">06</span>
+                </div>
+                <button @click="next()" class="hover:text-primary transition-colors p-2">
+                    <i class="fas fa-chevron-right text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Socials -->
+            <div class="hidden md:flex absolute left-1/4 bottom-8 gap-6 text-gray-600 dark:text-gray-300">
+                <a class="hover:text-white hover:bg-primary rounded-full p-1 transition-all" href="#"><i class="fab fa-instagram text-xl"></i></a>
+                <a class="hover:text-white hover:bg-primary rounded-full p-1 transition-all" href="#"><i class="fab fa-facebook-f text-xl"></i></a>
+                <a class="hover:text-white hover:bg-primary rounded-full p-1 transition-all" href="#"><i class="fab fa-twitter text-xl"></i></a>
+                <a class="hover:text-white hover:bg-primary rounded-full p-1 transition-all" href="#"><i class="fas fa-plus-circle text-xl"></i></a>
+            </div>
+            
+            <!-- Empty div for flex spacing -->
+            <div></div>
+        </footer>
+    </div>
+
+    <!-- Collections Section -->
+    <section class="bg-background-light dark:bg-background-dark py-20 px-8 md:px-16 w-full">
+        <h2 class="text-4xl md:text-6xl font-black text-gray-200 dark:text-gray-700/30 uppercase leading-none mb-12">
+            All you want to know<br/>
+            about <span class="text-gray-300 dark:text-white">animals</span>
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-[300px]">
+            <!-- Cards (Static for now as per plan/task) -->
+            <a href="{% url 'red_animals' %}" class="relative group rounded-2xl overflow-hidden cursor-pointer shadow-lg block">
+                <img alt="Cardinal bird" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdRjiyjhPfJqOaNCIl-7NxYhspnBdHp-OWW59daUUb-OsMAg-sSS8DknDxM88Jr3HGEcELU78uBGpDfLh63WHFt4Onm4knQEkq-7m4QwbplwLMMahHsEaq7idRTxO9WC-bidXDFVNidieJ2lgNkwULRS0MhAGrsW12q_irLSXxmQJq-C6w38tQ3ubt3hYBz_jDnJC0jHmyIxA6jQKzkFcVcMUbBPDJUYdkz0KGL3rqMCERn3MXhE0xqg1931dOeBCEqBcLIRBjwvE"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-6 left-6 text-white">
+                    <h3 class="text-xl font-black uppercase">Red Animals</h3>
+                    <p class="text-xs font-medium opacity-80 mt-1">8 Species</p>
+                </div>
+            </a>
+            <div class="relative group rounded-2xl overflow-hidden cursor-pointer shadow-lg md:row-span-2">
+                <img alt="Sugar glider" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTlsP23p8ARnpa4WRvjZOvYITTD8BVTcqyomgvxsBUui8ib8zGYDZmbNLU-M7wruC2AdIVfch9aV0U6QdbA5ALWriExLlJv8OuRZWeUwsedjwlQuA-AKx99jpAp1JWwB26eVCIIXZ52MUaQATIF-t708d--i0ScyxSQsd5ibJ9pRv_LeCG_vbRoq9q5sIilvJMcahXrAUtb0Fvx026Oay7ECvvvwYOwpIWhywbLflCar66gCkLIKtjZmmK3MEWdDNPrXXK3GHYFYg"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-6 left-6 text-white">
+                    <h3 class="text-xl font-black uppercase">Gliding Animals</h3>
+                    <p class="text-xs font-medium opacity-80 mt-1">10 Species</p>
+                </div>
+            </div>
+            <div class="relative group rounded-2xl overflow-hidden cursor-pointer shadow-lg">
+                <img alt="Green Snake" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzSWHEeERoBTl3DeA8hjZ_F_L_i-csrhNmYaYQRKyu0V0QGjNJoz1JCQVItILp_xRMPNdQ2SP6m-7ectKs-zjcWhn5jxK6i5RrXejf7JkEmClYlnMGIKVMf4UrvdC2y31OeyAEHMlqNmD4yaaqD083f3gn9JMYzqP5KsbtbXUQ18pbYNAsvIIBlmtN6AZGbLRBxfM1h1GXPrVOCV-k3XSkntzw28gIiHRmyLx1TYhin5sDhIGOaMt7OmpMkHYcWKE4eSLFS0bpnp8"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-6 left-6 text-white">
+                    <h3 class="text-xl font-black uppercase">Green Animals</h3>
+                    <p class="text-xs font-medium opacity-80 mt-1">17 Species</p>
+                </div>
+            </div>
+            <div class="relative group rounded-2xl overflow-hidden cursor-pointer shadow-lg md:row-span-2 lg:row-span-1 h-[300px] lg:h-auto">
+                <img alt="Blue Macaw" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDViawjw0iRM2NL4_zulksOLtQny6KImkd7iZNMI7CyDegoUyy1dM4CNfZMzkwv6_JV7l-y1O8mXLSuuGqKtc-ft_nei3USedrim5nHGwO6irUmmOZVs3vBswDD1gBRIeRJLwW2WeD679GMk8kfFQ2_nLH6QQEjEp_DsGTO0WcXYqV_pygWlbCv1UPpySYxnuWPu68HL4vtDr2aK7IqKIgflKUZxQWeXOFFXgVRb7JRBv6T6vSddvieQvAdOBtF1ESiNLJHrCgaYPY"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-6 left-6 text-white">
+                    <h3 class="text-xl font-black uppercase">Blue Animals</h3>
+                    <p class="text-xs font-medium opacity-80 mt-1">14 Species</p>
+                </div>
+            </div>
+            <div class="relative group rounded-2xl overflow-hidden cursor-pointer shadow-lg">
+                <img alt="Snow Monkey" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASPKXoFqzOB6YT-0Vzh4wc2yRyvKrt82HgEdSlYTrQLIFH0RO0fovxY866cJS4Y-yDhgIU3-Ej04nlmgqhfpiU7eBC1W1g7ficYn2RAzMmCgQDs31QegPObUkxWYr4tBMis9jFCp2_eO4Eygn-8hdLbw7suq_3dpnvdQgZaH1hKiQVyHXUGTp-cfYWtz85u9GleSlgY5L9GWPoDP8DMwpe44dgBnwxwIL4tOZ5t6Q8i9K1_fl57hKtu-fNNx9DWF9lQAmuXotpMYQ"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                <div class="absolute bottom-6 left-6 text-white">
+                    <h3 class="text-xl font-black uppercase">Fluffy Animals</h3>
+                    <p class="text-xs font-medium opacity-80 mt-1">15 Species</p>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-center mt-12">
+            <button class="border border-accent text-gray-800 dark:text-accent px-8 py-3 rounded-full text-sm font-bold hover:bg-accent hover:text-black transition-colors">
+                See All Collections
+            </button>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: Animals from A to Z -->
+    <section class="w-full bg-background-light dark:bg-background-dark py-20 px-8 lg:px-16 border-t border-gray-100 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-24 relative">
+            <!-- Visual Element (Giraffe) -->
+            <div class="relative flex-shrink-0 w-64 h-64 lg:w-96 lg:h-96 flex justify-center items-center">
+                <div class="absolute w-full h-full bg-accent-yellow rounded-full z-0 transform translate-x-4 lg:translate-x-0"></div>
+                <img alt="Close up of a giraffe's head peeking out" class="relative z-10 w-full h-full object-contain transform -translate-x-6 lg:-translate-x-12 scale-110 mask-image-gradient" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw5P4egt0qwJ4SSh7PLlo-bDYiNzqIsdydKwcNKhMwFn3jMVK8qolscUhUYFz4UOZKJm64L6qfhqHswfxcU-AqYfURz7mfNMvgk4UJT45VF5yOQZ9QxzRgBQAaB_IfrTpvhNBF1wIitsjUDz1ZsywQ8ElzItd6sEU4iR0RtdfZLxLNGfYuKm4jbC3TvlbXIgIAWcS8JIb6RD-919xVEdNQOilIi-r7PooyTEv2X6wgjB0194w3kYSXgnkbJP9Eamx45TwMZT6U0Cw" style="mask-image: linear-gradient(to bottom, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%); clip-path: polygon(0 0, 100% 0, 100% 85%, 0% 100%);"/>
+            </div>
+
+            <!-- Content -->
+            <div class="flex-1 flex flex-col items-center lg:items-end w-full">
+                <h2 class="text-4xl sm:text-5xl lg:text-7xl font-black text-gray-200 dark:text-gray-700 mb-10 text-center lg:text-right uppercase tracking-tight leading-none">
+                    Animals from <span class="text-gray-300 dark:text-gray-600">A</span> to <span class="text-gray-300 dark:text-gray-600">Z</span>
+                </h2>
+                <div class="flex flex-wrap justify-center lg:justify-end gap-3 sm:gap-4 max-w-4xl">
+                    {% for letter in "abcdefghijklmnopqrstuvwxyz"|make_list %}
+                    <a href="{% url 'browse_by_letter' letter=letter %}" class="w-12 h-12 sm:w-14 sm:h-14 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-center text-xl sm:text-2xl font-black text-primary hover:shadow-md hover:-translate-y-1 transition-all duration-200 uppercase">
+                        {{ letter }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- World Map Explorer Section -->
+    <section class="container mx-auto px-4 py-8 md:py-12 bg-background-light dark:bg-background-dark w-full max-w-none" x-data="{ activeTab: 'continents' }">
+        <div class="mb-12 overflow-x-auto max-w-7xl mx-auto">
+            <ul class="flex space-x-8 md:space-x-12 whitespace-nowrap min-w-max border-b border-gray-200 dark:border-gray-800 pb-4 md:justify-center">
+                <li>
+                    <button @click="activeTab = 'habitat'" 
+                       class="text-sm font-bold uppercase tracking-wide transition-colors focus:outline-none"
+                       :class="activeTab === 'habitat' ? 'text-primary border-b-2 border-primary pb-4' : 'text-gray-600 dark:text-gray-400 hover:text-primary'">
+                       Habitat
+                    </button>
+                </li>
+                <li>
+                    <button @click="activeTab = 'lifestyle'" 
+                       class="text-sm font-bold uppercase tracking-wide transition-colors focus:outline-none"
+                       :class="activeTab === 'lifestyle' ? 'text-primary border-b-2 border-primary pb-4' : 'text-gray-600 dark:text-gray-400 hover:text-primary'">
+                       Lifestyle and Behavior
+                    </button>
+                </li>
+                <li>
+                    <button @click="activeTab = 'taxonomy'" 
+                       class="text-sm font-bold uppercase tracking-wide transition-colors focus:outline-none"
+                       :class="activeTab === 'taxonomy' ? 'text-primary border-b-2 border-primary pb-4' : 'text-gray-600 dark:text-gray-400 hover:text-primary'">
+                       Taxonomy Groups
+                    </button>
+                </li>
+                <li>
+                    <button @click="activeTab = 'conservation'" 
+                       class="text-sm font-bold uppercase tracking-wide transition-colors focus:outline-none"
+                       :class="activeTab === 'conservation' ? 'text-primary border-b-2 border-primary pb-4' : 'text-gray-600 dark:text-gray-400 hover:text-primary'">
+                       Conservation Status
+                    </button>
+                </li>
+                <li>
+                    <button @click="activeTab = 'geography'" 
+                       class="text-sm font-bold uppercase tracking-wide transition-colors focus:outline-none"
+                       :class="activeTab === 'geography' ? 'text-primary border-b-2 border-primary pb-4' : 'text-gray-600 dark:text-gray-400 hover:text-primary'">
+                       Geography
+                    </button>
+                </li>
+                <li>
+                    <button @click="activeTab = 'continents'" 
+                       class="text-sm font-bold uppercase tracking-wide transition-colors focus:outline-none"
+                       :class="activeTab === 'continents' ? 'text-primary border-b-2 border-primary pb-4' : 'text-gray-600 dark:text-gray-400 hover:text-primary'">
+                       Continents
+                    </button>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Continents Tab -->
+        <div x-show="activeTab === 'continents'">
+            <div class="relative w-full max-w-6xl mx-auto my-12">
+                {% include "encyclopedia/includes/world_map.html" %}
+            </div>
+            
+            <div class="text-center mt-8 max-w-2xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-black mb-4 text-gray-900 dark:text-white">Explore the World's Wildlife</h2>
+                <p class="text-gray-600 dark:text-gray-400 text-lg leading-relaxed">
+                    Click on any continent to discover the unique species, habitats, and ecosystems that call it home. From the frozen tundras to the tropical rainforests.
+                </p>
+            </div>
+        </div>
+
+        <!-- Habitat Tab -->
+        <div x-show="activeTab === 'habitat'">
+            <div class="max-w-7xl mx-auto px-6 relative overflow-hidden">
+                <div class="absolute -right-24 top-1/2 -translate-y-1/2 w-64 h-64 bg-yellow-400 rounded-full z-0 opacity-90 blur-3xl"></div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
+                    <div class="md:col-span-1 h-[620px] relative rounded-xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-2xl transition-all">
+                        <img alt="Lush tropical fern forest" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc2dAoU_BkXui4N8hrCPItbGlj1JkE9Dsp3IZeNQrRAx88arzqhXpKq3gvgine5jAZcbRUKL248T36jA9Zp4E2BsqQ8F1d1J_XpTWtL0VpMssnSkTH6b-a-aF01blmec4MBAbgna22eTBmc7AmicDCcqX9pDla3Bz4TcbPWEv-nRhRosx8QCpyCs8zIpsSPqvKXcNNtdIv9p10AQFK4aW6v_jp85WfWAVG23PxLN7Z9guAyn2gcWq21Jr1LPZ4sRovFcUtvoCTgZM"/>
+                        <div class="absolute inset-0 card-gradient"></div>
+                        <div class="absolute bottom-0 left-0 p-8">
+                            <h3 class="text-white text-2xl font-extrabold tracking-tight">TROPICAL</h3>
+                            <p class="text-white/80 text-[10px] font-bold mt-1">3901 Species</p>
+                        </div>
+                    </div>
+                    <div class="md:col-span-1 flex flex-col gap-6">
+                        <div class="h-[230px] relative rounded-xl overflow-hidden group cursor-pointer shadow-md hover:shadow-xl transition-all">
+                            <img alt="Arid desert landscape with cacti" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGzElCMj_2aOlbAwFeVHRlRVljuNxhtBGFDk6jnsWy7Rz4LgEzUiiQfns98S7yi6VsK5CnbeQeDDbPIN877Fj780Ib6mVbYoM6xI0kdwsuo0eJTdZrZs0yTUwALArO_k8MMHlEb24VzNZzUMunkAJtKOh5i6WjZNsO8pETvC9EPVrjuBxu_vROnCRfl71R8JJkxS_dbet8k_SlhrNpEJBlPtddmNBHbO78R6hL-0MUvqRvJ30tDN8kwdGrKv-2UCcmnexI5stkIAw"/>
+                            <div class="absolute inset-0 card-gradient"></div>
+                            <div class="absolute bottom-0 left-0 p-6">
+                                <h3 class="text-white text-xl font-extrabold tracking-tight">ARID</h3>
+                                <p class="text-white/80 text-[10px] font-bold mt-1">349 Species</p>
+                            </div>
+                        </div>
+                        <div class="h-[365px] relative rounded-xl overflow-hidden group cursor-pointer shadow-md hover:shadow-xl transition-all">
+                            <img alt="Cold misty evergreen forest in winter" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcAEdojbymYZzodp-yaqJkXu8dsjjw1oF_zZds4LPTytHmFVziCKkKS0FQJEmvkpDxCio4KQPtkipsHMDjwec_D3re8pShoyGQaXO0_pqPCrWo_JXSvIrmkV6-bBs7v13PxIFg6TYLom7GcyLClMDW6a-kMMVT_pVX357gSgMvNnaBTeYYhuBD-vVyKDba37HHjVGBh6HPMrC0AM9WlNr-323w4KNVKHwvkKIJUkCce3CyD2jHvX1rbvnbIZpVzp-IEJFWTsKJNO8"/>
+                            <div class="absolute inset-0 card-gradient"></div>
+                            <div class="absolute bottom-0 left-0 p-6">
+                                <h3 class="text-white text-xl font-extrabold tracking-tight">COLD</h3>
+                                <p class="text-white/80 text-[10px] font-bold mt-1">851 Species</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 grid grid-cols-1 gap-6">
+                        <div class="h-[380px] relative rounded-xl overflow-hidden group cursor-pointer shadow-md hover:shadow-xl transition-all">
+                            <img alt="Temperate forest with autumn yellow trees" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrtwVGVHxY-V4byTSVZT5d3lTRvQbJBd3Qwta8Rsuwse-96sSc6PH12ClATtLL19NeHYjOeDk2kwW3wdx16H0l_v6FXA5sBS8sK3ZcfZEuCxI5-DTs424AHuJP1Gl7ix1c08LyC4EaG_h13p-RDzFqITDZR8YISdEYFHmI43oHaSYPUHBKp6R3hiHFawAL3XaaiJ5KCxyViJRwgpXKAjn8r5sPzCgYlqjW32-rvJrUx8h8J-zalDauwCv56CO8yHRIsbei29phT6I"/>
+                            <div class="absolute inset-0 card-gradient"></div>
+                            <div class="absolute bottom-0 left-0 p-8">
+                                <h3 class="text-white text-2xl font-extrabold tracking-tight uppercase">Temperate</h3>
+                                <p class="text-white/80 text-[10px] font-bold mt-1">2653 Species</p>
+                            </div>
+                        </div>
+                        <div class="h-[215px] relative rounded-xl overflow-hidden group cursor-pointer shadow-md hover:shadow-xl transition-all">
+                            <img alt="Vast polar ice landscape" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOFskQoGZNnbPWGrasgVqK1Sv9Y6fqIXXleC33ysRfdY_hp5HwlJjRKQcXYZCDeJamb24wdm-6BCuLwm6yruzCCheOTIgmx93_deCqHRcdEBSn3gf4C0mtqc9HjKAioOfk4ecsGoXvlPve-UigFgI_QAfu2zEkfSG4v13AySgitTULKO43F04PgRlWUlAXN3OSCWjd3oITb8CXDxoSNECDD2HvX2a41L8zVl2OfGwvofJmKinYNSlzy58M7QOZivxNKY7Cnm5HVEE"/>
+                            <div class="absolute inset-0 card-gradient"></div>
+                            <div class="absolute bottom-0 left-0 p-6">
+                                <h3 class="text-white text-xl font-extrabold tracking-tight">POLAR</h3>
+                                <p class="text-white/80 text-[10px] font-bold mt-1">357 Species</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lifestyle Tab -->
+        <div x-show="activeTab === 'lifestyle'">
+            <div class="max-w-7xl mx-auto px-6 py-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <!-- Row 1 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Semiaquatic</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">404</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Arboreal</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">3458</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-red-800"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Not a migrant</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">12413</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Flocking</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">1428</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Polygyny</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">863</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-700"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Aquatic</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">164</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Gliding</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">396</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Mesopredator</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">11</span>
+                        </div>
+                    </div>
+                    <!-- Row 2 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-amber-800"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Terrestrial</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">23267</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-orange-900"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Fossorial</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">586</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-gray-400"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Migrating</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">2500</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Solitary</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">1804</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Polyandry</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">137</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Jumping</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">3283</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-300"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Soaring birds</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">704</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Predator</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">568</span>
+                        </div>
+                    </div>
+                    <!-- Row 3 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Cursorial</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">336</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-pink-400"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Monogamy</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">1440</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-purple-800"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Hibernating</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">496</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Herding</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">219</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Polygynandry</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">563</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Wading birds</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">86</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Flightless bird</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">74</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-red-700"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Ambush predator</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">399</span>
+                        </div>
+                    </div>
+                    <!-- Row 4 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-amber-900"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Burrowing</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">1485</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-indigo-700"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Polygamy</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">350</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-300"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Generally solitary</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">447</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Social</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">3044</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-900"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Serial monogamy</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">135</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-blue-800"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Pelagic birds</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">22</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-red-700"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Apex predator</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">77</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                                <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Pursuit predator</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-300 dark:text-gray-600">116</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Eusocial (Special) -->
+                <div class="flex justify-center mt-6">
+                    <div class="w-full md:w-1/4 flex items-center justify-between p-3 rounded shadow-sm border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                            <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Eusocial</span>
+                        </div>
+                        <span class="text-sm font-bold text-gray-300 dark:text-gray-600">15</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Taxonomy Tab -->
+        <div x-show="activeTab === 'taxonomy'">
+            <div class="max-w-7xl mx-auto px-6 py-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] bg-gray-200 dark:bg-gray-800 cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300">
+                        <img alt="Platypus swimming in water" class="absolute inset-0 h-full w-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWN6gpWd8a7nCV2Fx24K3SqNsEeww_pYqEmaXtUxrM5zPRd6pbRW15mP775UV-UR-QuCmMVRhV1XirpnMmU9SPkwdeml4sHuJQS_40BwGHkCKYEyYIS4MWDcR0A4ofU_guxim7i-teKnsnJ-IQTl5yPy-0GKtTKXUlBQE7lZIlMGw0UWzVJcC3M4W6dNEIBA-e6SXtlAtyNIQeZK4H-ORJS8sHh4daMkfrMQ40fYO6v6fXVlSAxdPKDPp0iEIRqiNT0kXi4mt5944"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h2 class="font-display font-extrabold text-2xl tracking-tight leading-tight uppercase">Platypus</h2>
+                            <p class="text-[10px] font-semibold opacity-90 uppercase tracking-widest mt-1">1 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] bg-gray-200 dark:bg-gray-800 cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300">
+                        <img alt="Close up of a spiny echidna" class="absolute inset-0 h-full w-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBye9h4A0tAMXgH38rv8lrFkBcnCD8hIBfqFhLJRAVFyMt4caFnNQrHZj47jgfV1r8tFSHkvvwE5qx4cFgNk-qtxOPAheHmK1XagLI9pFqxJU49vH5_qPkZSwNkjA_AyMRzMec3xm6NM6wLKIIdnkHCZN43PdbhWfYEaBaEW85XQOSRtkpZYEJd5GxpXk9TE7GZH1VYYmCKYnvBxfYL7KYdjzFACeSWox3NZldNrNZNd9gf91RPur5k2ldXaUearOE_s28FDsMxQzA"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h2 class="font-display font-extrabold text-2xl tracking-tight leading-tight uppercase">Echidnas</h2>
+                            <p class="text-[10px] font-semibold opacity-90 uppercase tracking-widest mt-1">4 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] bg-gray-200 dark:bg-gray-800 cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300">
+                        <img alt="Small opossum on a branch" class="absolute inset-0 h-full w-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQEbmjHLI2yGgprSpeFWTewxQ1qfjS7j2T4U5f3g-Zv4nDB5tLUEO9lnADdA17J6eD0-FhGi0tSkNmAIcDJrEEvlJMGs2qxj7j7PbuloKxrHnFuB7ekq6Bc1388UCOTcNPXOsf8Amm_Sr_9hhQoTrC04VltmE2KWUua-qIcWWViFq5LquWT5Zo3JZiNDFwrERNKmQq-jWnBRiaNdgPxvk4VWsaPJVmLdQaw8OSpMw2bA1xfS-NAzItuC22pbqSeZytoK-O4Iv0x2w"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h2 class="font-display font-extrabold text-2xl tracking-tight leading-tight uppercase">Opossums</h2>
+                            <p class="text-[10px] font-semibold opacity-90 uppercase tracking-widest mt-1">103 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] bg-gray-200 dark:bg-gray-800 cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300">
+                        <img alt="Wombat walking through grass" class="absolute inset-0 h-full w-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMW3eITwn19sx7Wf4fvhGnCG2_KxexkRq7sGcCBbCMK4KqVwlIYqe4fMjIWtm3VOKVuptmelz0B2ncIPX5iOrZ-Exg0hqcw80QoUSOE5iMUAMtZlwYTZK5qPclFfWmLxakwHkQP_yebksZ6UO4dkG7DBZHSTK9OMJp7tSprFmc8Yj-MxiLQJFfAgv4G-OVLslGG23ucxSF-zRr4bktfzgD2gJI4K-RA0xWBhBixvmBsJgu5uz4LY7np3dBdRcK4SemsmGBDxFzyog"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h2 class="font-display font-extrabold text-2xl tracking-tight leading-tight uppercase">Wombats</h2>
+                            <p class="text-[10px] font-semibold opacity-90 uppercase tracking-widest mt-1">3 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] bg-gray-200 dark:bg-gray-800 cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300">
+                        <img alt="Vintage-style kangaroo illustration" class="absolute inset-0 h-full w-full object-cover group-hover:scale-110 transition-transform duration-500 opacity-90 grayscale-[0.3] group-hover:grayscale-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMUNYZikIljgLcttZncd1BgzHY-kmgzOhkQPnChx1TP6-RfZPN90Nns9RH-WiMYYCVLB_idvuHLMhjZVzbluewe3nJmhLK9e1SVZ8e9ZY_BduTuQlX-AM76s_RpgN_ZxMvURDpQlvjiiRmbDshPFbR5CXGArtad0KJqgrk5E0NuAamjbOKpfZ1adRB-k8Cry7Wk8WWLAFGRq85FqgnVeO4hvY986k1_4jv-CYRhA3Eu4iyWAAPcs1LFutzGCU7wgbFDNLnKO-SYwQ"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h2 class="font-display font-extrabold text-2xl tracking-tight leading-tight uppercase">Kangaroos and Wallabies</h2>
+                            <p class="text-[10px] font-semibold opacity-90 uppercase tracking-widest mt-1">65 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] bg-gray-200 dark:bg-gray-800 cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300">
+                        <img alt="Close up view of an armadillo's textured shell" class="absolute inset-0 h-full w-full object-cover group-hover:scale-110 transition-transform duration-500 grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJLFJQdMyWrPZkxSkNVi8pi8iuDTrFAA4aGLjupEwQu58UuqhNinVI9AVNBa1a9ad7_mTNhdl6h0_u8Q6eCvIRGp-0oIu5PVXBOqvdfdMeYgtp39UJfAB6UOusy5kTGG0y5IGYfXP8_h_-w96kvW3V3o7rkodl16pT5DB9QMOYtamJizEp19jes83cQSHw66mKFd-FxHgnjnN5bqyox-Mi-_V5zQ2fH_uxvWbWOX8SgZj7LcWRIw2jUNYANMJdFf05zaHatRspFn4"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h2 class="font-display font-extrabold text-2xl tracking-tight leading-tight uppercase">Armadillos</h2>
+                            <p class="text-[10px] font-semibold opacity-90 uppercase tracking-widest mt-1">21 Species</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Geography Tab -->
+        <div x-show="activeTab === 'geography'">
+            <div class="max-w-7xl mx-auto px-6 py-8">
+                <div class="mb-10">
+                    <div class="relative max-w-xs">
+                        <input class="w-full py-2.5 pl-4 pr-10 text-xs font-medium rounded-full border-none bg-[#D1FAE5] dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 placeholder-emerald-600/60 dark:placeholder-emerald-400/50 focus:ring-2 focus:ring-primary transition-all" placeholder="Search country, state or province" type="text"/>
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-emerald-600 dark:text-emerald-400">
+                            <span class="material-icons text-sm">search</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <img alt="Box turtle in Florida" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhu-RqQqPoZcn49tqJaVhYmkNyzD4OCRR0la-7FQ1uewOhwoNHxNH1BHpAVDWjL_pYpx9J3w413QRjnSufnmhsy-cL86gZ_CI5H3qsTH22_HHaG3L_q2-vqArY6QNeJ8OmYngyNKetE-5WZWkyVXjOMUMnrcqh3VDKUvlJJwU66TdB_I3vYcd0xGv-l9N9nInONasMYMIZUDAITP1ZyT8RTCfJlsM_WZwU-FjpjmB60PxWaAaXdTIWrLt7dKN8karUYilsosmXAXo"/>
+                        <div class="absolute inset-0 card-gradient"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h3 class="text-xl font-black tracking-tight leading-tight uppercase">Reptiles of Florida</h3>
+                            <p class="text-[10px] font-bold opacity-80 mt-1 uppercase tracking-widest">435 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <img alt="Australian snake on red soil" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYLqEOpX0b8M3YNnkrG5EBCLuDxjQwYBOgMleCv16g7pc5smlAvV6jor4L7-rcGNuVAewzIMRcH5Il3GDIslT-TwU-jZOYM6KNFHfOdNcfcQgTw6PCJMBNh1JVzP493m1n7lokAF3JLgoPv7wVBDAgf4U6LHoihwplFoglR0HP6J72pq6o3AgSAqSe-48joJBIl1x2vKmuyLWnMWuLtAn9-KIdRzaTSPpoq8GeA8yhW39ZL4u_JifHuDWCElzjmxcqcx4B9Jg96zs"/>
+                        <div class="absolute inset-0 card-gradient"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h3 class="text-xl font-black tracking-tight leading-tight uppercase">Snakes of Australia</h3>
+                            <p class="text-[10px] font-bold opacity-80 mt-1 uppercase tracking-widest">192 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <img alt="American Ptarmigan bird" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6DuVZoAmWpYFDyr0Q-SXR44GuVhZRvxT4f38Qw-Nzx2eqI17blz5kH1GvpRFxHVockTdVAvAQX-izyuKQcJ2Ih6fLMX4PlqfyIyRPHp1OiCuaHTrtgeG_kYZJgUaLOwz8emiBx5YmF94Q20oXGwjq282GTScTNYzcTgmG5j7xVKfbVlVAcnBP7YiLHIUW8LZBE-fILL-vgvNTnTC6PQSEw-hqVvlL8eFfqazc9KpwLugAUfVjqqbwTNoklAVFmK57MgbeeIfHgak"/>
+                        <div class="absolute inset-0 card-gradient"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h3 class="text-xl font-black tracking-tight leading-tight uppercase">Birds of United States</h3>
+                            <p class="text-[10px] font-bold opacity-80 mt-1 uppercase tracking-widest">805 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <img alt="Magpie in the UK" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCGMsMueGwThSFM1IgLZMj2xIw5HuraSqGfw2stowXyPyivYrGZr-u4HY0_F9ky_DuriJFH-mP8t0TBC8IMr8cGw_v3x__DlGYm2koxI-F1BO1n9qUuV3sbLTHkUeugDZyXivnnJHLITrwDmGH_7Nrwkx6tdYpVqXkvfme3MTEKOeazhR8YVdiB5eRz5Cujzz-hss3UmKx_nzc0LqgWyBwuUHRF3hUJ0Dr2ETJvg2j1D7FOTuan2Nl3iQ1i7TNgsD2Qs0sqqUp8lw"/>
+                        <div class="absolute inset-0 card-gradient"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h3 class="text-xl font-black tracking-tight leading-tight uppercase">Birds of United Kingdom</h3>
+                            <p class="text-[10px] font-bold opacity-80 mt-1 uppercase tracking-widest">342 Species</p>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl aspect-[16/10] cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <img alt="Mountain lion in North America" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkGUtyueYTQJ5fbJ-sL76nYtxNhwDT5pdiXQXh_MQ8ZWyQg_whf8bhFq5gvNcffylPxonqjjVu9fuZOU5Dfb0QjAQ_w6cD_-TNACuYeegTm0ahEdZjEs04VaZui1JJoyhqPgelc34oabMchHohke6qVk8TwJL7GW8GVcRgr1QwOVPT0dcBAxOBvsk4nDOXwtiBCQelfd3JHM3ZDYXv6yFSXw-Qi9e-ovP1sFiRg_OypbLCsrSYshgC61DumPOMfkFaUQoYRxym9CA"/>
+                        <div class="absolute inset-0 card-gradient"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <h3 class="text-xl font-black tracking-tight leading-tight uppercase">Cats of United States</h3>
+                            <p class="text-[10px] font-bold opacity-80 mt-1 uppercase tracking-widest">12 Species</p>
+                        </div>
+                    </div>
+                    <div class="hidden lg:flex items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 group cursor-pointer hover:border-primary/50 transition-colors">
+                        <div class="text-center">
+                            <div class="w-12 h-12 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-primary group-hover:text-white transition-all">
+                                <span class="material-icons">add</span>
+                            </div>
+                            <span class="text-sm font-bold text-slate-400 dark:text-slate-500 group-hover:text-primary">Explore More Regions</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conservation Status Tab -->
+        <div x-show="activeTab === 'conservation'">
+            <div class="max-w-6xl mx-auto px-4 py-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-ex"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-ex font-bold text-sm tracking-wider w-8">EX</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Extinct (EX)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">237</span>
+                        </div>
+                    </div>
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-ew"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-ew font-bold text-sm tracking-wider w-8">EW</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Extinct in the wild (EW)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">20</span>
+                        </div>
+                    </div>
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-cr"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-cr font-bold text-sm tracking-wider w-8">CR</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Critically endangered (CR)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">1153</span>
+                        </div>
+                    </div>
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-en"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-en font-bold text-sm tracking-wider w-8">EN</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Endangered (EN)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">1960</span>
+                        </div>
+                    </div>
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-vu"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-vu font-bold text-sm tracking-wider w-8">VU</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Vulnerable (VU)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">2206</span>
+                        </div>
+                    </div>
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-nt"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-nt font-bold text-sm tracking-wider w-8">NT</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Near Threatened (NT)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">1872</span>
+                        </div>
+                    </div>
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-lc"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-lc font-bold text-sm tracking-wider w-8">LC</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Least concern (LC)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">17369</span>
+                        </div>
+                    </div>
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-dd"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-dd font-bold text-sm tracking-wider w-8">DD</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Data deficient (DD)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">1935</span>
+                        </div>
+                    </div>
+                    <div class="group relative bg-white dark:bg-slate-900 rounded-lg shadow-sm hover:shadow-md transition-shadow flex items-center overflow-hidden border border-slate-100 dark:border-slate-800">
+                        <div class="w-3 self-stretch bg-status-ne"></div>
+                        <div class="flex flex-1 items-center justify-between p-5">
+                            <div class="flex items-center gap-4">
+                                <span class="text-status-ne font-bold text-sm tracking-wider w-8">NE</span>
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">Not evaluated (NE)</span>
+                            </div>
+                            <span class="text-slate-300 dark:text-slate-600 font-bold text-lg">136</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Site Footer -->
+    <footer class="mt-20 py-10 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 dark:text-gray-400">
+            <div class="mb-4 md:mb-0">
+                &copy; 2026 Zoologia. All rights reserved.
+            </div>
+            <div class="flex space-x-6">
+                <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+                <a class="hover:text-primary transition-colors" href="#">Terms of Use</a>
+                <a class="hover:text-primary transition-colors" href="#">Contact</a>
+            </div>
+            <div class="flex space-x-4 mt-4 md:mt-0">
+                <span class="material-icons text-gray-400 hover:text-primary cursor-pointer">facebook</span>
+                <span class="material-icons text-gray-400 hover:text-primary cursor-pointer">smart_display</span>
+                <span class="material-icons text-gray-400 hover:text-primary cursor-pointer">photo_camera</span>
+            </div>
+        </div>
+    </footer>
+
+    <div class="fixed bottom-6 right-6 z-50">
+        <button class="bg-gray-800 dark:bg-white text-white dark:text-gray-800 p-3 rounded-full shadow-lg hover:scale-110 transition-transform" onclick="document.documentElement.classList.toggle('dark')">
+            <span class="material-icons dark:hidden">dark_mode</span>
+            <span class="material-icons hidden dark:block">light_mode</span>
+        </button>
+    </div>
+
+</body>
+
+</html>

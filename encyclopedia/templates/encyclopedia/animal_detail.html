@@ -1,0 +1,263 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block content %}
+<!-- Leaflet CSS/JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<!-- Custom Styles for this page -->
+<style>
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    .animate-float {
+        animation: float 3s ease-in-out infinite;
+    }
+    .text-glow {
+        text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .bento-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        transition: all 0.3s ease;
+    }
+    .bento-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 30px -10px rgba(0, 51, 35, 0.2);
+    }
+    /* IUCN Gauge Styles */
+    .iucn-bar { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+    .iucn-segment { flex: 1; background: #334155; position: relative; } /* slate-700 */
+    .iucn-segment.active { transform: scaleY(1.5); z-index: 10; border-radius: 2px; }
+    
+    .status-NE { background-color: #94a3b8; } /* slate-400 */
+    .status-DD { background-color: #64748b; } /* slate-500 */
+    .status-LC { background-color: #22c55e; } /* green-500 */
+    .status-NT { background-color: #a3e635; } /* lime-400 */
+    .status-VU { background-color: #eab308; } /* yellow-500 */
+    .status-EN { background-color: #f97316; } /* orange-500 */
+    .status-CR { background-color: #ef4444; } /* red-500 */
+    .status-EW { background-color: #7f1d1d; } /* red-900 */
+    .status-EX { background-color: #000000; } /* black */
+
+    .iucn-label { font-size: 0.65rem; font-weight: 700; color: #94a3b8; text-align: center; margin-top: 4px; }
+    .iucn-segment.active + .iucn-label { color: white; }
+</style>
+
+<!-- Hero Section with Breadcrumbs -->
+<div class="relative h-[60vh] overflow-hidden">
+    <div class="absolute inset-0">
+        <!-- Parallax Background Image -->
+        <div class="w-full h-full bg-cover bg-center bg-fixed bg-no-repeat" 
+             style="background-image: url('{{ animal.image_url }}');">
+        </div>
+        <!-- Gradient Mask -->
+        <div class="absolute inset-0" 
+             style="background: linear-gradient(to top, #D7DBDE 5%, transparent 90%);">
+        </div>
+        <div class="absolute inset-0 bg-black/20"></div>
+    </div>
+    
+    <div class="absolute top-24 left-0 right-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <!-- Breadcrumbs -->
+        <nav class="flex text-sm font-medium text-slate-300 drop-shadow-md mb-4 bg-black/30 w-fit px-4 py-2 rounded-full backdrop-blur-sm">
+            <span class="hover:text-white cursor-pointer">{{ animal.taxonomy.kingdom }}</span>
+            <span class="mx-2">/</span>
+            <span class="hover:text-white cursor-pointer">{{ animal.taxonomy.phylum }}</span>
+            <span class="mx-2">/</span>
+            <span class="hover:text-white cursor-pointer">{{ animal.taxonomy.class_name }}</span>
+            <span class="mx-2">/</span>
+            <span class="hover:text-white cursor-pointer">{{ animal.taxonomy.order }}</span>
+            <span class="mx-2">/</span>
+            <span class="text-emerald-400">{{ animal.taxonomy.family }}</span>
+        </nav>
+    </div>
+
+    <div class="absolute bottom-0 left-0 right-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <h1 class="text-5xl md:text-7xl font-display font-black text-white mb-2 text-glow">{{ animal.common_name }}</h1>
+        <p class="text-xl md:text-2xl text-slate-200 italic font-serif text-glow">{{ animal.scientific_name }}</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 -mt-20 relative z-20">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left Column: Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- About Section -->
+            <section class="bg-white rounded-2xl p-8 shadow-xl border border-white/50">
+                <h2 class="text-2xl font-display font-bold text-slate-800 mb-4 border-l-4 border-emerald-500 pl-4">About</h2>
+                <div class="prose prose-lg text-slate-600 font-body">
+                    <p>{{ animal.description }}</p>
+                </div>
+            </section>
+
+            <!-- Distribution Map -->
+            <section class="bg-white rounded-2xl p-6 shadow-xl border border-white/50 overflow-hidden">
+                <h2 class="text-2xl font-display font-bold text-slate-800 mb-6 border-l-4 border-emerald-500 pl-4">Native Range</h2>
+                <div id="map" class="w-full h-96 rounded-xl bg-slate-100 z-10"></div>
+            </section>
+        </div>
+
+        <!-- Right Column: Sidebar Stats -->
+        <div class="space-y-6">
+            
+            <!-- Conservation Gauge -->
+            <div class="bg-white rounded-2xl p-6 shadow-xl border border-white/50">
+                <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Conservation Status</h3>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-2xl font-bold font-display 
+                        {% if animal.conservation_status == 'CR' %}text-red-600
+                        {% elif animal.conservation_status == 'EN' %}text-orange-500
+                        {% elif animal.conservation_status == 'VU' %}text-yellow-500
+                        {% elif animal.conservation_status == 'NT' %}text-lime-500
+                        {% elif animal.conservation_status == 'LC' %}text-green-600
+                        {% else %}text-slate-600{% endif %}">
+                        {{ animal.get_conservation_status_display }}
+                    </span>
+                    <span class="text-xs font-bold text-red-500 flex items-center bg-red-50 px-2 py-1 rounded-full">
+                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+                        Decreasing
+                    </span>
+                </div>
+                
+                <!-- Visual Gauge -->
+                <div class="iucn-bar">
+                    {% for code in "NE DD LC NT VU EN CR EW EX"|split:" " %}
+                        <div class="iucn-segment status-{{ code }} {% if animal.conservation_status == code %}active{% else %}opacity-20{% endif %}" title="{{ code }}"></div>
+                    {% endfor %}
+                </div>
+                <div class="flex justify-between px-1">
+                    {% for code in "NE DD LC NT VU EN CR EW EX"|split:" " %}
+                        <div class="iucn-label w-full">{{ code }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Data Grid: Key Facts -->
+            <div class="bg-white rounded-2xl p-6 shadow-xl border border-white/50">
+                <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Key Facts</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Weight -->
+                    <div class="bento-card p-3 rounded-xl bg-slate-50">
+                        <div class="text-xs text-slate-500 uppercase font-bold">Weight</div>
+                        <div class="text-lg font-bold text-slate-800">{{ animal.characteristics.weight|default:animal.characteristics.Weight|default:"N/A" }}</div>
+                    </div>
+                    <!-- Size/Length -->
+                    <div class="bento-card p-3 rounded-xl bg-slate-50">
+                        <div class="text-xs text-slate-500 uppercase font-bold">Size</div>
+                        <div class="text-lg font-bold text-slate-800">
+                            {{ animal.characteristics.length|default:animal.characteristics.wingspan|default:animal.characteristics.Length|default:"N/A" }}
+                        </div>
+                    </div>
+                    <!-- Lifespan -->
+                    <div class="bento-card p-3 rounded-xl bg-slate-50 col-span-2">
+                        <div class="text-xs text-slate-500 uppercase font-bold">Lifespan</div>
+                        <div class="text-lg font-bold text-slate-800">{{ animal.characteristics.lifespan|default:animal.characteristics.Lifespan|default:"N/A" }}</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Badges -->
+                <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mt-6 mb-3">Traits</h3>
+                <div class="flex flex-wrap gap-2">
+                    <a href="#" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold hover:bg-emerald-100 hover:text-emerald-700 transition-colors border border-slate-200">
+                        Nocturnal
+                    </a>
+                    <a href="#" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold hover:bg-emerald-100 hover:text-emerald-700 transition-colors border border-slate-200">
+                        Carnivore
+                    </a>
+                    <a href="#" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold hover:bg-emerald-100 hover:text-emerald-700 transition-colors border border-slate-200">
+                        Terrestrial
+                    </a>
+                </div>
+            </div>
+
+            <!-- Taxonomy Minimal -->
+            <div class="bg-white rounded-2xl p-6 shadow-xl border border-white/50">
+                <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Taxonomy</h3>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-sm border-b border-slate-100 pb-1">
+                        <span class="text-slate-500">Class</span>
+                        <span class="font-bold text-slate-800">{{ animal.taxonomy.class_name }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm border-b border-slate-100 pb-1">
+                        <span class="text-slate-500">Order</span>
+                        <span class="font-bold text-slate-800">{{ animal.taxonomy.order }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">Family</span>
+                        <span class="font-bold text-slate-800">{{ animal.taxonomy.family }}</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- Pass data to JavaScript safely -->
+{{ animal.native_range|json_script:"native-range-data" }}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Leaflet Map
+        var map = L.map('map').setView([0, 0], 2);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Retrieve data from the JSON script tag
+        var rawData = document.getElementById('native-range-data').textContent;
+        var rangeData = JSON.parse(rawData);
+        
+        // MongoDB DictField might serialize to "null" or empty object if empty
+        var hasData = rangeData && Object.keys(rangeData).length > 0;
+
+        if (hasData) {
+            try {
+                var layer = L.geoJSON(rangeData, {
+                    style: {
+                        color: "#10b981", // emerald-500
+                        weight: 2,
+                        opacity: 0.8,
+                        fillOpacity: 0.3
+                    }
+                }).addTo(map);
+                map.fitBounds(layer.getBounds());
+            } catch (e) {
+                console.error("Invalid GeoJSON data:", e);
+                renderFallback(map);
+            }
+        } else {
+            renderFallback(map);
+        }
+    });
+
+    function renderFallback(map) {
+        // Fallback: Dummy placeholder polygon (e.g., Africa)
+        var polygon = L.polygon([
+            [10, -10], [35, 10], [10, 50], [-35, 20], [0, 5]
+        ], {
+            color: "#94a3b8", // slate-400
+            weight: 2,
+            dashArray: '5, 5',
+            fillOpacity: 0.1
+        }).addTo(map);
+        
+        var center = polygon.getBounds().getCenter();
+        // Add "Data Missing" tooltip
+        L.marker(center, {
+            icon: L.divIcon({
+                className: 'text-slate-500 font-bold text-xs bg-white/80 px-2 py-1 rounded shadow w-max',
+                html: '<span class="px-2">Range Data Unavailable</span>'
+            })
+        }).addTo(map);
+    }
+</script>
+{% endblock %}

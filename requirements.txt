@@ -1,0 +1,5 @@
+django
+mongoengine
+requests
+python-dotenv
+Pillow

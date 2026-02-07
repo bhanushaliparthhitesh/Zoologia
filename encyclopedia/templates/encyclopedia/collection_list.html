@@ -1,0 +1,258 @@
+{% extends 'encyclopedia/base.html' %}
+
+{% block title %}Browse: {{ title|default:letter|upper|default:"Collection" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page Header -->
+    <div class="mb-8 border-b border-sport-grey/20 pb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+            <h1 class="text-3xl md:text-5xl font-display font-bold text-slate-800">
+                Browsing: <span class="text-emerald-600">{{ title|default:letter|upper|default:"All Animals" }}</span>
+            </h1>
+            <p class="text-sport-grey mt-2 font-body">Explore the diversity of nature through our curated collections.</p>
+        </div>
+        
+        <!-- Mobile Filter Toggle -->
+        <button id="mobile-filter-open" class="lg:hidden flex items-center gap-2 bg-slate-800 text-white px-4 py-2 rounded-lg font-bold hover:bg-emerald-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            Filters
+        </button>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-8 relative">
+        <!-- Filter Sidebar (Off-canvas on mobile, Sidebar on desktop) -->
+        <aside id="filter-sidebar" class="fixed inset-y-0 left-0 width-80 bg-white z-[60] lg:static lg:w-80 lg:block lg:bg-transparent lg:z-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-2xl lg:shadow-none overflow-y-auto lg:overflow-visible">
+            <div class="p-6 lg:p-0 lg:pr-8">
+                <div class="flex justify-between items-center lg:hidden mb-6">
+                    <h2 class="text-xl font-bold text-slate-800">Filters</h2>
+                    <button id="mobile-filter-close" class="text-slate-500 hover:text-red-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- 3-Tab Filter Interface -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <!-- Tabs Header -->
+                    <div class="flex border-b border-slate-200">
+                        <button class="filter-tab active flex-1 py-3 text-xs font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 hover:text-emerald-600 border-b-2 border-transparent transition-colors" data-tab="habitat">Habitat</button>
+                        <button class="filter-tab flex-1 py-3 text-xs font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 hover:text-emerald-600 border-b-2 border-transparent transition-colors" data-tab="taxonomy">Taxonomy</button>
+                        <button class="filter-tab flex-1 py-3 text-xs font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 hover:text-emerald-600 border-b-2 border-transparent transition-colors" data-tab="properties">Props</button>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div class="p-5">
+                        <!-- Tab 1: HABITAT -->
+                        <div id="tab-habitat" class="tab-content block">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3 uppercase">Biogeographical Realms</h3>
+                            <div class="space-y-2 mb-6">
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Afrotropical</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Neotropical</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Indomalayan</span>
+                                </label>
+                            </div>
+
+                            <h3 class="text-sm font-bold text-slate-800 mb-3 uppercase">Locations</h3>
+                            <!-- Hierarchy Tree Mockup -->
+                            <ul class="space-y-1 tree-view text-sm text-slate-600">
+                                <li>
+                                    <div class="flex items-center gap-2 cursor-pointer hover:text-emerald-600 toggle-tree">
+                                        <svg class="w-3 h-3 transform transition-transform" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                                        <span>Africa</span>
+                                    </div>
+                                    <ul class="pl-5 mt-1 border-l border-slate-200 hidden">
+                                        <li>
+                                            <div class="flex items-center gap-2 cursor-pointer hover:text-emerald-600 toggle-tree">
+                                                <svg class="w-3 h-3 transform transition-transform" fill="currentColor" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                                                <span>East Africa</span>
+                                            </div>
+                                            <ul class="pl-5 mt-1 border-l border-slate-200 hidden">
+                                                <li class="py-0.5 hover:text-emerald-600 cursor-pointer">Kenya</li>
+                                                <li class="py-0.5 hover:text-emerald-600 cursor-pointer">Tanzania</li>
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- More continents... -->
+                            </ul>
+                        </div>
+
+                        <!-- Tab 2: TAXONOMY -->
+                        <div id="tab-taxonomy" class="tab-content hidden">
+                            <!-- Nested Accordion -->
+                            <div class="space-y-1">
+                                <div class="border border-slate-100 rounded-lg">
+                                    <button class="w-full flex justify-between items-center p-2 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 uppercase rounded-lg text-left accordion-btn">
+                                        Zoologia
+                                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                    </button>
+                                    <div class="hidden p-2 pl-4">
+                                        <!-- Phylum -->
+                                        <div class="mb-2">
+                                            <button class="w-full text-left text-sm font-semibold text-slate-600 hover:text-emerald-600 flex items-center gap-2 accordion-btn">
+                                                Chordata
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                            </button>
+                                            <div class="hidden pl-3 mt-1 space-y-1">
+                                                <div class="text-sm text-slate-500 hover:text-emerald-600 cursor-pointer">Mammalia</div>
+                                                <div class="text-sm text-slate-500 hover:text-emerald-600 cursor-pointer">Aves</div>
+                                                <div class="text-sm text-slate-500 hover:text-emerald-600 cursor-pointer">Reptilia</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: PROPERTIES -->
+                        <div id="tab-properties" class="tab-content hidden">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3 uppercase">Lifestyle</h3>
+                            <div class="space-y-2 mb-6">
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Terrestrial</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Arboreal</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Aquatic</span>
+                                </label>
+                            </div>
+
+                            <h3 class="text-sm font-bold text-slate-800 mb-3 uppercase">Social Behavior</h3>
+                            <div class="space-y-2 mb-6">
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Migrating</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Solitary</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Pack/Herd</span>
+                                </label>
+                            </div>
+
+                            <h3 class="text-sm font-bold text-slate-800 mb-3 uppercase">Diet</h3>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Apex Predator</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-sm text-slate-600 group-hover:text-emerald-600">Herbivore</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay for Mobile Drawer -->
+        <div id="filter-overlay" class="fixed inset-0 bg-black/50 z-50 hidden lg:hidden backdrop-blur-sm transition-opacity opacity-0"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                {% for animal in animals %}
+                    {% include "encyclopedia/includes/animal_card.html" with animal=animal %}
+                {% empty %}
+                    <div class="col-span-full py-12 text-center bg-white/50 backdrop-blur-sm rounded-2xl border border-slate-200 border-dashed">
+                        <p class="text-xl text-slate-500">No animals found matching your criteria.</p>
+                        <a href="{% url 'home' %}" class="inline-block mt-4 text-emerald-600 hover:text-emerald-500 font-bold underline decoration-2 underline-offset-4">Return to Full Index</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .filter-tab.active {
+        color: #047857; /* emerald-700 */
+        border-bottom-color: #047857;
+        background-color: #f0fdf4; /* emerald-50 */
+    }
+</style>
+
+<script>
+    // Tab Switching Logic
+    const tabs = document.querySelectorAll('.filter-tab');
+    const contents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            // Remove active class from all tabs
+            tabs.forEach(t => t.classList.remove('active'));
+            // Add active class to clicked tab
+            tab.classList.add('active');
+
+            // Hide all content
+            contents.forEach(c => c.classList.add('hidden'));
+            // Show target content
+            document.getElementById(`tab-${tab.dataset.tab}`).classList.remove('hidden');
+        });
+    });
+
+    // Mobile Drawer Logic
+    const mobileBtn = document.getElementById('mobile-filter-open');
+    const closeBtn = document.getElementById('mobile-filter-close');
+    const sidebar = document.getElementById('filter-sidebar');
+    const overlay = document.getElementById('filter-overlay');
+
+    function toggleDrawer() {
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        if (isClosed) {
+            sidebar.classList.remove('-translate-x-full');
+            overlay.classList.remove('hidden');
+            // Small timeout to allow display:block to apply before opacity transition
+            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+        } else {
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+    }
+
+    mobileBtn.addEventListener('click', toggleDrawer);
+    closeBtn.addEventListener('click', toggleDrawer);
+    overlay.addEventListener('click', toggleDrawer);
+
+    // Tree View Logic
+    document.querySelectorAll('.toggle-tree').forEach(toggle => {
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const submenu = toggle.nextElementSibling;
+            if (submenu) {
+                submenu.classList.toggle('hidden');
+                toggle.querySelector('svg').classList.toggle('rotate-90');
+            }
+        });
+    });
+    
+    // Accordion Logic
+    document.querySelectorAll('.accordion-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const content = btn.nextElementSibling;
+            content.classList.toggle('hidden');
+            const icon = btn.querySelector('svg');
+            if(icon) icon.classList.toggle('rotate-180');
+        });
+    });
+</script>
+{% endblock %}
